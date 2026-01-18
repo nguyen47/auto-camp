@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Queue</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600&family=Space+Grotesk:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ["Fraunces", "serif"],
+              body: ["Space Grotesk", "sans-serif"],
+            },
+            colors: {
+              ink: "#1b1b1d",
+              toast: "#f5c47c",
+              mint: "#a8e6cf",
+              haze: "#f8f4ef",
+              slate: "#5d5f6a",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      @keyframes floatUp {
+        0% {
+          transform: translateY(12px);
+          opacity: 0;
+        }
+        100% {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+      .reveal {
+        animation: floatUp 0.9s ease-out both;
+      }
+      .reveal-delayed {
+        animation: floatUp 1s ease-out 0.2s both;
+      }
+    </style>
+  </head>
+  <body class="bg-haze text-ink font-body">
+    <div class="min-h-screen relative overflow-hidden">
+      <div class="absolute -top-32 -left-32 h-80 w-80 rounded-full bg-amber-200/70 blur-3xl"></div>
+      <div class="absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-emerald-200/70 blur-3xl"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.9),_transparent_55%)]"></div>
+
+      <main class="relative z-10 flex min-h-screen items-center justify-center px-6 py-16">
+        <section class="w-full max-w-2xl rounded-3xl border border-black/10 bg-white/80 p-8 shadow-[0_30px_80px_-50px_rgba(27,27,29,0.7)] backdrop-blur">
+          <div class="reveal">
+            <p class="text-sm uppercase tracking-[0.35em] text-slate">Queue status</p>
+            <h1 class="mt-4 font-display text-4xl sm:text-5xl">Launch gate is locked</h1>
+            <p class="mt-4 text-lg text-slate">
+              This queue page keeps the purchase button disabled until the time you choose.
+            </p>
+          </div>
+
+          <div class="mt-10 reveal-delayed">
+            <button
+              id="purchaseButton"
+              class="w-full rounded-2xl border border-black/10 bg-ink px-6 py-4 text-lg font-semibold text-white shadow-lg shadow-black/20 transition disabled:cursor-not-allowed disabled:bg-slate/40 disabled:text-white/70"
+              disabled
+            >
+              It will soon be avaiable for purchase
+            </button>
+
+            <div class="mt-8 rounded-2xl border border-dashed border-black/10 bg-haze px-6 py-6">
+              <label class="text-sm uppercase tracking-[0.3em] text-slate">Enable time</label>
+              <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
+                <input
+                  id="enableTime"
+                  type="datetime-local"
+                  class="w-full rounded-xl border border-black/15 bg-white px-4 py-3 text-base text-ink focus:border-ink focus:outline-none"
+                />
+                <button
+                  id="setTime"
+                  class="whitespace-nowrap rounded-xl bg-toast px-5 py-3 text-sm font-semibold text-ink shadow-md shadow-amber-200/60 transition hover:-translate-y-0.5"
+                  type="button"
+                >
+                  Set time
+                </button>
+              </div>
+              <p id="status" class="mt-4 text-sm text-slate">No time selected.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div
+      id="successModal"
+      class="fixed inset-0 z-20 hidden items-center justify-center bg-black/40 px-6"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="w-full max-w-md rounded-3xl bg-white p-6 text-center shadow-2xl">
+        <h2 class="font-display text-2xl">Đặt hàng thành công</h2>
+        <p id="modalMessage" class="mt-3 text-slate">
+          Đã click thành công.
+        </p>
+        <button
+          id="closeModal"
+          class="mt-6 w-full rounded-xl bg-ink px-5 py-3 text-sm font-semibold text-white"
+          type="button"
+        >
+          Dong
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const purchaseButton = document.getElementById("purchaseButton");
+      const enableTimeInput = document.getElementById("enableTime");
+      const setTimeButton = document.getElementById("setTime");
+      const status = document.getElementById("status");
+      const successModal = document.getElementById("successModal");
+      const modalMessage = document.getElementById("modalMessage");
+      const closeModal = document.getElementById("closeModal");
+
+      let targetTime = null;
+      let timerId = null;
+
+      function updateStatus() {
+        if (!targetTime) {
+          status.textContent = "No time selected.";
+          return;
+        }
+
+        const now = new Date();
+        if (now >= targetTime) {
+          purchaseButton.disabled = false;
+          status.textContent = "The button is now enabled.";
+          return;
+        }
+
+        const diff = targetTime - now;
+        const minutes = Math.floor(diff / 60000);
+        const seconds = Math.floor((diff % 60000) / 1000);
+        status.textContent = `Unlocking in ${minutes}m ${seconds}s.`;
+      }
+
+      function startTimer() {
+        if (timerId) {
+          clearInterval(timerId);
+        }
+        updateStatus();
+        timerId = setInterval(updateStatus, 1000);
+      }
+
+      setTimeButton.addEventListener("click", () => {
+        if (!enableTimeInput.value) {
+          status.textContent = "Please choose a time.";
+          return;
+        }
+        targetTime = new Date(enableTimeInput.value);
+        purchaseButton.disabled = true;
+        startTimer();
+      });
+
+      purchaseButton.addEventListener("click", () => {
+        if (purchaseButton.disabled) {
+          return;
+        }
+        status.textContent = "Đã click thành công.";
+        modalMessage.textContent = "Đã click thành công.";
+        successModal.classList.remove("hidden");
+        successModal.classList.add("flex");
+      });
+
+      closeModal.addEventListener("click", () => {
+        successModal.classList.add("hidden");
+        successModal.classList.remove("flex");
+      });
+
+      successModal.addEventListener("click", (event) => {
+        if (event.target === successModal) {
+          successModal.classList.add("hidden");
+          successModal.classList.remove("flex");
+        }
+      });
+    </script>
+  </body>
+</html>

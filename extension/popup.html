@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Queue Auto Clicker</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="panel">
+      <header>
+        <h1>Queue Auto Clicker</h1>
+        <p class="muted">Schedule a click even when the tab is inactive.</p>
+      </header>
+
+      <section class="card">
+        <label class="label" for="selector">CSS selector</label>
+        <input
+          id="selector"
+          type="text"
+          placeholder="#buy-button or .cta > button"
+          autocomplete="off"
+        />
+
+        <div>
+          <label class="label" for="date">Date (optional)</label>
+          <input id="date" type="text" placeholder="dd/mm/yyyy" />
+        </div>
+        <div>
+          <label class="label" for="time">Time</label>
+          <input id="time" type="time" step="0.001" />
+          <p class="hint">Example: 11:00:00.000</p>
+        </div>
+
+        <label class="label">Target tab</label>
+        <div id="tabList" class="tab-list"></div>
+        <div id="tabInfo" class="chip">No tab selected.</div>
+        <div class="row">
+          <div class="grow">
+            <label class="label">Position fallback</label>
+            <div id="positionInfo" class="chip">No position captured.</div>
+          </div>
+          <button id="capturePosition" class="ghost" type="button">
+            Capture position
+          </button>
+        </div>
+
+        <button id="schedule" class="primary" type="button">Schedule click</button>
+        <button id="clear" class="secondary" type="button">Clear schedule</button>
+        <p id="status" class="status muted">No schedule yet.</p>
+      </section>
+
+      <section class="card">
+        <h2>Click log</h2>
+        <ul id="logList" class="log-list"></ul>
+        <button id="clearLogs" class="secondary" type="button">Clear log</button>
+      </section>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

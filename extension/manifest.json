@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Queue Auto Clicker",
+  "version": "1.0.0",
+  "description": "Schedule a click on a specific button by CSS selector.",
+  "permissions": ["alarms", "debugger", "scripting", "storage", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_title": "Queue Auto Clicker",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
